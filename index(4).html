@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VHS</title>
+<style>
+  :root {
+    --bg:        #ecece9;
+    --white:     #fbfbf9;
+    --grey-1:    #e3e3df;
+    --grey-2:    #c9c9c4;
+    --grey-3:    #8d8d88;
+    --graphite:  #262626;
+    --ink:       #141414;
+    --green:     #43f08f;   /* Grün auf dunklem Grund */
+    --green-ink: #0b9a52;   /* Grün auf hellem Grund */
+    --mono: "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, #f6f6f4, var(--bg) 70%);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    padding: 5vh 16px 8vh;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .wrap { width: min(760px, 100%); }
+
+  /* ================= FERNSEHER ================= */
+  .tv {
+    background: var(--white);
+    border-radius: 36px;
+    padding: 22px 22px 16px;
+    box-shadow:
+      0 24px 50px rgba(0,0,0,.14),
+      0 2px 0 #fff inset,
+      0 -3px 0 rgba(0,0,0,.05) inset;
+  }
+  .bezel {
+    background: var(--grey-1);
+    border-radius: 30px;
+    padding: 12px;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.18), 0 1px 0 #fff;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #050505;
+    border-radius: 26px / 22px;
+    overflow: hidden;
+    box-shadow: inset 0 0 70px rgba(0,0,0,.85);
+  }
+  .screen video, .screen canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .screen video { object-fit: contain; background: #000; }
+  .screen canvas { image-rendering: pixelated; }
+  .screen[data-mode="video"]  video  { opacity: 1; }
+  .screen[data-mode="static"] canvas { opacity: .55; }
+
+  .screen::after {                 /* Scanlines + Glasreflex */
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,.07), transparent 35%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 60px rgba(0,0,0,.6);
+  }
+  .osd {
+    position: absolute; z-index: 2;
+    top: 5%; left: 5%;
+    font-family: var(--mono);
+    font-size: clamp(12px, 2.6vw, 20px);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--green);
+    text-shadow: 0 0 8px rgba(67,240,143,.7);
+    opacity: 0;
+    transition: opacity .25s;
+    pointer-events: none;
+  }
+  .osd.show { opacity: 1; }
+
+  .tv-strip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 8px 0;
+  }
+  .led {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green-ink);
+    box-shadow: 0 0 7px 1px rgba(11,154,82,.6);
+  }
+  .tv-label {
+    font-family: var(--mono);
+    font-size: 10px; letter-spacing: .3em; color: var(--grey-3);
+  }
+  .slits { margin-left: auto; display: flex; gap: 5px; }
+  .slits i { width: 3px; height: 14px; border-radius: 2px; background: var(--grey-2); }
+
+  .feet { display: flex; justify-content: space-between; padding: 0 12%; }
+  .feet i {
+    width: 56px; height: 9px;
+    background: var(--grey-2);
+    border-radius: 0 0 8px 8px;
+  }
+
+  /* ================= VIDEOREKORDER ================= */
+  .vcr {
+    margin-top: 12px;
+    background: var(--white);
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 24px;
+    box-shadow:
+      0 14px 30px rgba(0,0,0,.12),
+      0 2px 0 #fff inset,
+      0 -3px 0 rgba(0,0,0,.05) inset;
+  }
+  .slot-area { flex: 1 1 250px; }
+  .slot-label {
+    font-family: var(--mono);
+    font-size: 9px; letter-spacing: .3em;
+    color: var(--grey-3);
+    margin-bottom: 7px;
+  }
+  .slot {
+    position: relative;
+    height: 48px;
+    border-radius: 7px;
+    background: #0e0e0e;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,.9), 0 1px 0 #fff, 0 0 0 1px var(--grey-2);
+    transition: box-shadow .2s;
+  }
+  .slot::before {                  /* Klappe */
+    content: "";
+    position: absolute; left: 0; right: 0; top: 0; height: 9px;
+    border-radius: 7px 7px 0 0;
+    background: linear-gradient(180deg, #3a3a3a, #1c1c1c);
+  }
+  .slot-line {
+    position: absolute; left: 6%; right: 6%; bottom: 14px; height: 2px;
+    border-radius: 2px;
+    background: #2e2e2e;
+    transition: background .3s, box-shadow .3s;
+  }
+  .slot.loaded .slot-line { background: var(--green); box-shadow: 0 0 10px 1px rgba(67,240,143,.8); }
+  .slot.ready {
+    box-shadow: inset 0 4px 10px rgba(0,0,0,.9), 0 0 0 2px var(--green), 0 0 18px rgba(67,240,143,.55);
+  }
+  .slot.ready .slot-line { background: var(--green); }
+
+  .display {
+    flex: 0 0 auto;
+    min-width: 172px;
+    background: #0b0b0b;
+    border-radius: 8px;
+    padding: 10px 14px 11px;
+    font-family: var(--mono);
+    color: var(--green);
+    text-shadow: 0 0 7px rgba(67,240,143,.55);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.9), 0 0 0 1px var(--grey-2);
+  }
+  #dispStatus { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+  #dispTime   { font-size: 28px; letter-spacing: .06em; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: #f4f4f1;
+    border: 1px solid var(--grey-2);
+    border-radius: 999px;
+    padding: 9px 13px;
+    display: inline-flex; align-items: center; gap: 8px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .btn::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--grey-2);
+    transition: background .15s, box-shadow .15s;
+  }
+  .btn:hover:not(:disabled) { color: var(--green-ink); border-color: var(--green-ink); }
+  .btn:active:not(:disabled) { background: #eaeae6; }
+  .btn.on::before { background: var(--green-ink); box-shadow: 0 0 7px 1px rgba(11,154,82,.7); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+
+  /* ================= KASSETTEN ================= */
+  .shelf-hint {
+    margin: 34px 0 14px;
+    font-family: var(--mono);
+    font-size: 10px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--grey-3);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .shelf-hint::after { content: ""; flex: 1; height: 1px; background: var(--grey-2); }
+
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+  }
+  .home {
+    position: relative;
+    aspect-ratio: 187 / 103;
+    border-radius: 7px;
+    border: 1px dashed transparent;
+    transition: border-color .2s;
+  }
+  .home.empty { border-color: var(--grey-2); }
+
+  .cassette {
+    position: absolute; inset: 0;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #333, var(--graphite));
+    box-shadow: 0 6px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.12);
+    cursor: grab;
+    touch-action: none;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .cassette:hover { transform: translateY(-2px); }
+  .cassette.held {
+    z-index: 100;
+    cursor: grabbing;
+    transform: scale(1.06) rotate(-2.5deg);
+    box-shadow: 0 22px 36px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .cassette::before, .cassette::after {    /* Schrauben */
+    content: "";
+    position: absolute; top: 7px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #4b4b4b;
+  }
+  .cassette::before { left: 8px; }
+  .cassette::after  { right: 8px; }
+
+  .label {
+    position: absolute;
+    left: 7%; right: 7%; top: 20%; bottom: 17%;
+    background: var(--white);
+    border-radius: 3px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 10px;
+    overflow: hidden;
+  }
+  .label .no {
+    font-family: var(--mono);
+    font-size: 11px; font-weight: 700;
+    color: var(--green-ink);
+    padding-right: 10px;
+    border-right: 1px solid var(--grey-2);
+    align-self: stretch;
+    display: flex; align-items: center;
+  }
+  .label .title {
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .status {
+    margin-top: 22px;
+    min-height: 1em;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--grey-3);
+  }
+
+  @media (max-width: 560px) {
+    .tv { padding: 14px 14px 12px; border-radius: 26px; }
+    .bezel { padding: 8px; border-radius: 22px; }
+    .vcr { padding: 16px; }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!--
+  ============================================================
+  KASSETTEN-TITEL
+  Die Titel auf den Kassetten stehen in der Datei script.js
+  ganz oben im Block "KASSETTEN-TITEL". Hier im HTML muss
+  nichts geändert werden.
+  ============================================================
+-->
+
+<main class="wrap">
+
+  <section class="tv">
+    <div class="bezel">
+      <div class="screen" id="screen" data-mode="static">
+        <canvas id="noise" width="160" height="120"></canvas>
+        <video id="video" playsinline preload="auto"></video>
+        <div class="osd" id="osd"></div>
+      </div>
+    </div>
+    <div class="tv-strip">
+      <span class="led"></span><span class="tv-label">TV</span>
+      <span class="slits"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+  </section>
+  <div class="feet"><i></i><i></i></div>
+
+  <section class="vcr">
+    <div class="slot-area">
+      <div class="slot-label">KASSETTE EINSCHIEBEN</div>
+      <div class="slot" id="slot"><div class="slot-line"></div></div>
+    </div>
+
+    <div class="display">
+      <div id="dispStatus">KEINE KASSETTE</div>
+      <div id="dispTime">--:--</div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn" data-act="play">Play</button>
+      <button class="btn" data-act="stop">Stop</button>
+      <button class="btn" data-act="rew">Rew</button>
+      <button class="btn" data-act="ff">FF</button>
+      <button class="btn" data-act="eject">Eject</button>
+      <button class="btn" data-act="volm">Vol −</button>
+      <button class="btn" data-act="volp">Vol +</button>
+    </div>
+  </section>
+
+  <div class="shelf-hint">Archiv · Kassette mit der Maus aufheben</div>
+  <section class="shelf" id="shelf"></section>
+
+  <div class="status" id="status"></div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
