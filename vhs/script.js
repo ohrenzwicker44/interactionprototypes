@@ -33,52 +33,47 @@ const videoUrl = i => new URL(`${VIDEO_ORDNER}/${DATEI_PREFIX}${i + 1}${DATEI_EN
 
 
 /* =====================================================================
-   BEDIENUNG (ohne sichtbare Knöpfe)
-   - Kassette in den Schlitz ziehen  -> Video startet
-   - Klick auf den Bildschirm / Leertaste -> Pause / Weiter
-   - Klick auf den Schlitz -> Kassette wird ausgeworfen
+   FUNKTION
+   - Kassette in den Schlitz ziehen   -> Video startet
+   - Kassette wieder herausziehen     -> Video stoppt
+   Es gibt keine weiteren Bedienelemente.
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const screenEl = $("screen"), video = $("video"), slot = $("slot"),
       shelf = $("shelf"), statusEl = $("status");
 
 let geladen = null;     // Kassette, die gerade im Schlitz steckt
-let ladeToken = 0;
+let drag = null;
 
 
 /* ---------- Wiedergabe ---------- */
-function ladeVideo(c) {
-  const token = ++ladeToken;
+function startVideo(c) {
   video.src = videoUrl(c.i);
   video.load();
   screenEl.classList.add("on");
-  setTimeout(() => {
-    if (token !== ladeToken) return;           // inzwischen ausgeworfen
-    video.play().catch(() => {});              // wird sonst per Klick gestartet
-  }, 450);
+  video.play().catch(() => {});
 }
 
-function togglePlay() {
-  if (!geladen || !video.getAttribute("src")) return;
-  if (video.paused) video.play().catch(() => {}); else video.pause();
+function stopVideo() {
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  screenEl.classList.remove("on");
 }
 
-screenEl.addEventListener("click", togglePlay);
-document.addEventListener("keydown", e => {
-  if (e.code === "Space" && e.target === document.body) { e.preventDefault(); togglePlay(); }
-});
-slot.addEventListener("click", () => auswerfen());
-
-video.addEventListener("ended", () => { video.currentTime = 0; });
+video.addEventListener("ended", () => { video.currentTime = 0; video.play().catch(() => {}); });
 video.addEventListener("error", () => {
   if (!geladen || !video.getAttribute("src")) return;
   statusEl.textContent = "Video nicht gefunden / nicht lesbar: " + videoUrl(geladen.i);
-  auswerfen();
+  const c = geladen;
+  geladen = null;
+  stopVideo();
+  zurueck(c);
 });
 
 
 /* ---------- Kassetten aufbauen ---------- */
-const kassetten = KASSETTEN.map((k, i) => {
+KASSETTEN.forEach((k, i) => {
   const home = document.createElement("div");
   home.className = "home";
   const el = document.createElement("div");
@@ -92,13 +87,10 @@ const kassetten = KASSETTEN.map((k, i) => {
   el.addEventListener("pointermove", ziehen);
   el.addEventListener("pointerup", loslassen);
   el.addEventListener("pointercancel", loslassen);
-  return c;
 });
 
 
 /* ---------- Ziehen ---------- */
-let drag = null;
-
 function ueberSlot(el) {
   const r = el.getBoundingClientRect(), s = slot.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -106,19 +98,34 @@ function ueberSlot(el) {
 }
 
 function greifen(e, c) {
-  if (drag || c.state !== "home") return;
+  if (drag) return;
+  if (c.state !== "home" && c.state !== "inserted") return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
-  const el = c.el, r = el.getBoundingClientRect();
-  drag = { c, dx: e.clientX - r.left, dy: e.clientY - r.top };
+  const el = c.el;
+
+  if (c.state === "inserted") {
+    // Kassette wird aus dem Schlitz gezogen -> Video stoppt
+    geladen = null;
+    stopVideo();
+    const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
+    drag = { c, dx: w / 2, dy: h / 2 };
+    el.style.transition = "transform .2s, box-shadow .2s";
+    el.style.left = (e.clientX - w / 2) + "px";
+    el.style.top  = (e.clientY - h / 2) + "px";
+    el.style.transform = "";                  // flach -> Klasse "held" übernimmt
+  } else {
+    const r = el.getBoundingClientRect();
+    drag = { c, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    c.home.classList.add("empty");
+    el.style.position = "fixed";
+    el.style.inset = "auto";
+    el.style.left = r.left + "px";
+    el.style.top = r.top + "px";
+    el.style.width = r.width + "px";
+    el.style.height = r.height + "px";
+    el.style.transition = "transform .15s, box-shadow .15s";
+  }
   c.state = "dragging";
-  c.home.classList.add("empty");
-  el.style.position = "fixed";
-  el.style.inset = "auto";
-  el.style.left = r.left + "px";
-  el.style.top = r.top + "px";
-  el.style.width = r.width + "px";
-  el.style.height = r.height + "px";
-  el.style.transition = "transform .15s, box-shadow .15s";
   el.classList.add("held");
   el.setPointerCapture(e.pointerId);
   e.preventDefault();
@@ -145,14 +152,14 @@ function loslassen() {
 function zurueck(c) {
   const el = c.el, h = c.home.getBoundingClientRect();
   c.state = "moving";
+  c.home.classList.add("empty");
   el.style.transition = "left .45s cubic-bezier(.2,.8,.2,1), top .45s cubic-bezier(.2,.8,.2,1)," +
-                        "width .45s, height .45s, transform .45s, box-shadow .45s, opacity .2s";
+                        "width .45s, height .45s, transform .45s, box-shadow .45s";
   el.style.left = h.left + "px";
   el.style.top = h.top + "px";
   el.style.width = h.width + "px";
   el.style.height = h.height + "px";
   el.style.transform = "none";
-  el.style.opacity = "1";
   el.classList.remove("held");
   setTimeout(() => {
     el.removeAttribute("style");
@@ -162,58 +169,20 @@ function zurueck(c) {
 }
 
 
-/* ---------- Einschieben / Auswerfen ---------- */
+/* ---------- Einschieben ---------- */
+// Die Kassette liegt flach im Schlitz und lässt sich dort wieder herausziehen.
 const FLACH = "perspective(500px) rotateX(78deg) scale(.9)";
 
 function einschieben(c) {
   const el = c.el, s = slot.getBoundingClientRect();
   const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
-  c.state = "moving";
   geladen = c;
   statusEl.textContent = "";
-  slot.classList.add("loaded");
-  el.style.transition = "left .35s ease, top .35s ease, transform .5s ease .1s, opacity .25s ease .4s";
+  c.state = "inserted";
+  el.style.transition = "left .35s ease, top .35s ease, transform .5s ease .1s, box-shadow .35s";
   el.style.left = (s.left + s.width / 2 - w / 2) + "px";
   el.style.top  = (s.top + s.height / 2 - h / 2) + "px";
   el.classList.remove("held");
   el.style.transform = FLACH;
-  el.style.opacity = "0";
-  setTimeout(() => {
-    el.style.visibility = "hidden";
-    c.state = "inserted";
-    ladeVideo(c);
-  }, 650);
-}
-
-let auswerfenLaeuft = false;
-function auswerfen() {
-  if (!geladen || auswerfenLaeuft || geladen.state !== "inserted") return;
-  auswerfenLaeuft = true;
-  const c = geladen, el = c.el;
-  geladen = null;
-  ladeToken++;
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-  screenEl.classList.remove("on");
-  slot.classList.remove("loaded");
-
-  // Kassette erscheint flach im Schlitz, richtet sich auf und fliegt zurück
-  const s = slot.getBoundingClientRect();
-  const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
-  c.state = "moving";
-  el.style.transition = "none";
-  el.style.left = (s.left + s.width / 2 - w / 2) + "px";
-  el.style.top  = (s.top + s.height / 2 - h / 2) + "px";
-  el.style.transform = FLACH;
-  el.style.opacity = "0";
-  el.style.visibility = "visible";
-  void el.offsetHeight;                          // Reflow, damit die Animation startet
-  el.style.transition = "transform .4s ease, opacity .25s ease";
-  el.style.transform = "perspective(500px) rotateX(0deg) scale(1.02)";
-  el.style.opacity = "1";
-  setTimeout(() => {
-    zurueck(c);
-    setTimeout(() => { auswerfenLaeuft = false; }, 500);
-  }, 380);
+  startVideo(c);
 }
