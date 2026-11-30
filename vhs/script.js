@@ -46,11 +46,38 @@ let geladen = null;     // Kassette, die gerade im Schlitz steckt
 let drag = null;
 
 
+/* ---------- Bildrauschen (solange keine Kassette im Schlitz steckt) ---------- */
+const noise = $("noise");
+const nctx = noise.getContext("2d");
+const nimg = nctx.createImageData(noise.width, noise.height);
+let noiseTimer = null;
+
+function zeichneRauschen() {
+  const d = nimg.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = (Math.random() * 230) | 0;
+    d[i] = d[i + 1] = d[i + 2] = v;
+    d[i + 3] = 255;
+  }
+  nctx.putImageData(nimg, 0, 0);
+}
+function rauschenAn() {
+  if (noiseTimer) return;
+  zeichneRauschen();
+  noiseTimer = setInterval(zeichneRauschen, 70);
+}
+function rauschenAus() {
+  clearInterval(noiseTimer);
+  noiseTimer = null;
+}
+
+
 /* ---------- Wiedergabe ---------- */
 function startVideo(c) {
   video.src = videoUrl(c.i);
   video.load();
   screenEl.classList.add("on");
+  setTimeout(() => { if (geladen) rauschenAus(); }, 450);   // nach dem Ausblenden anhalten
   video.play().catch(() => {});
 }
 
@@ -59,6 +86,7 @@ function stopVideo() {
   video.removeAttribute("src");
   video.load();
   screenEl.classList.remove("on");
+  rauschenAn();
 }
 
 video.addEventListener("ended", () => { video.currentTime = 0; video.play().catch(() => {}); });
@@ -70,6 +98,9 @@ video.addEventListener("error", () => {
   stopVideo();
   zurueck(c);
 });
+
+
+rauschenAn();   // Start: keine Kassette -> Rauschen
 
 
 /* ---------- Kassetten aufbauen ---------- */
