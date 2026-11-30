@@ -52,6 +52,14 @@
     transition: opacity .4s;
   }
   .screen.on video { opacity: 1; }
+  .screen canvas {                 /* Bildrauschen, solange keine Kassette steckt */
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    image-rendering: pixelated;
+    opacity: .6;
+    transition: opacity .4s;
+  }
+  .screen.on canvas { opacity: 0; }
   .screen::after {                 /* Glasreflex */
     content: "";
     position: absolute; inset: 0;
@@ -154,7 +162,10 @@
 -->
 
 <main class="wrap">
-  <div class="screen" id="screen"><video id="video" playsinline preload="auto"></video></div>
+  <div class="screen" id="screen">
+    <canvas id="noise" width="160" height="120"></canvas>
+    <video id="video" playsinline preload="auto"></video>
+  </div>
   <div class="slot" id="slot"></div>
   <section class="shelf" id="shelf"></section>
   <div class="status" id="status"></div>
