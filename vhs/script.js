@@ -22,13 +22,9 @@ const KASSETTEN = [
 /* =====================================================================
    EINSTELLUNGEN
    ===================================================================== */
-const VIDEO_ORDNER = "videos";   // Ordnername (liegt neben index.html). Falls dein Ordner
-                                 // "video" heißt, ändere es hier.
+const VIDEO_ORDNER = "videos";   // Ordnername (liegt neben index.html)
 const DATEI_PREFIX = "vhs";      // vhs1.mp4, vhs2.mp4 …
 const DATEI_ENDUNG = ".mp4";
-const START_LAUTSTAERKE = 7;     // 0–10
-const LADEZEIT_MS = 900;         // Rauschen, bevor das Video startet
-const SPRUNG_SEK  = 10;          // Weite von REW / FF
 
 // Der Pfad wird ab dem Ort von script.js berechnet, damit er auch dann stimmt,
 // wenn die Seite ohne abschließenden Slash aufgerufen wird.
@@ -37,183 +33,61 @@ const videoUrl = i => new URL(`${VIDEO_ORDNER}/${DATEI_PREFIX}${i + 1}${DATEI_EN
 
 
 /* =====================================================================
-   ELEMENTE
+   BEDIENUNG (ohne sichtbare Knöpfe)
+   - Kassette in den Schlitz ziehen  -> Video startet
+   - Klick auf den Bildschirm / Leertaste -> Pause / Weiter
+   - Klick auf den Schlitz -> Kassette wird ausgeworfen
    ===================================================================== */
 const $ = id => document.getElementById(id);
-const screenEl = $("screen"), video = $("video"), noise = $("noise"), osdEl = $("osd");
-const slot = $("slot"), shelf = $("shelf"), statusEl = $("status");
-const dispStatus = $("dispStatus"), dispTime = $("dispTime");
-const btn = {};
-document.querySelectorAll("[data-act]").forEach(b => btn[b.dataset.act] = b);
+const screenEl = $("screen"), video = $("video"), slot = $("slot"),
+      shelf = $("shelf"), statusEl = $("status");
 
-
-/* =====================================================================
-   BILDSCHIRM: Rauschen, Modus, Bildschirmanzeige (OSD)
-   ===================================================================== */
-const nctx = noise.getContext("2d");
-const nimg = nctx.createImageData(noise.width, noise.height);
-let noiseTimer = null;
-
-function zeichneRauschen() {
-  const d = nimg.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const v = (Math.random() * 210) | 0;
-    d[i] = d[i + 1] = d[i + 2] = v;
-    d[i + 3] = 255;
-  }
-  nctx.putImageData(nimg, 0, 0);
-}
-
-function setMode(m) {                         // "static" | "black" | "video"
-  screenEl.dataset.mode = m;
-  if (m === "static" && !noiseTimer) {
-    zeichneRauschen();
-    noiseTimer = setInterval(zeichneRauschen, 70);
-  } else if (m !== "static" && noiseTimer) {
-    clearInterval(noiseTimer);
-    noiseTimer = null;
-  }
-}
-
-let osdTimer = null;
-function osd(text, dauerhaft = false) {
-  osdEl.textContent = text;
-  osdEl.classList.add("show");
-  clearTimeout(osdTimer);
-  if (!dauerhaft) osdTimer = setTimeout(() => osdEl.classList.remove("show"), 1800);
-}
-function osdAus() { clearTimeout(osdTimer); osdEl.classList.remove("show"); }
-
-
-/* =====================================================================
-   ZUSTAND DES REKORDERS
-   ===================================================================== */
-let zustand = "none";        // none | load | stop | play | pause
-let geladen = null;          // Kassette, die gerade im Laufwerk steckt
+let geladen = null;     // Kassette, die gerade im Schlitz steckt
 let ladeToken = 0;
-let lautstaerke = START_LAUTSTAERKE;
-video.volume = lautstaerke / 10;
-
-const STATUS_TEXT = {
-  none: "KEINE KASSETTE", load: "LADE …", stop: "STOP", play: "PLAY", pause: "PAUSE",
-};
-
-function formatZeit(s) {
-  s = Math.max(0, Math.floor(s || 0));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  const mm = String(m).padStart(2, "0"), ss = String(sec).padStart(2, "0");
-  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-}
-
-function aktualisiereZeit() {
-  dispTime.textContent = (zustand === "none" || zustand === "load") ? "--:--" : formatZeit(video.currentTime);
-}
-
-function setZ(z) {
-  zustand = z;
-  dispStatus.textContent = STATUS_TEXT[z];
-  const bereit = z === "stop" || z === "play" || z === "pause";
-  btn.play.disabled = btn.stop.disabled = btn.rew.disabled = btn.ff.disabled = !bereit;
-  btn.eject.disabled = z === "none";
-  btn.play.classList.toggle("on", z === "play");
-  btn.play.textContent = z === "play" ? "Pause" : "Play";
-  slot.classList.toggle("loaded", z !== "none");
-
-  setMode(z === "none" || z === "load" ? "static" : z === "stop" ? "black" : "video");
-
-  if (z === "none")       osd("Keine Kassette", true);
-  else if (z === "load")  osd("Lade …", true);
-  else if (z === "stop")  osd("Stop", true);
-  else if (z === "pause") osd("Pause", true);
-  else if (z === "play")  osd("Play");
-  aktualisiereZeit();
-}
 
 
-/* =====================================================================
-   WIEDERGABE
-   ===================================================================== */
+/* ---------- Wiedergabe ---------- */
 function ladeVideo(c) {
   const token = ++ladeToken;
-  setZ("load");
   video.src = videoUrl(c.i);
   video.load();
+  screenEl.classList.add("on");
   setTimeout(() => {
     if (token !== ladeToken) return;           // inzwischen ausgeworfen
-    video.play().then(() => {
-      if (token === ladeToken) setZ("play");
-    }).catch(() => {
-      if (token === ladeToken) setZ("stop");   // Browser blockiert Autoplay -> manuell starten
-    });
-  }, LADEZEIT_MS);
+    video.play().catch(() => {});              // wird sonst per Klick gestartet
+  }, 450);
 }
 
 function togglePlay() {
-  if (zustand === "play") {
-    video.pause();
-    setZ("pause");
-  } else if (zustand === "stop" || zustand === "pause") {
-    video.play().then(() => setZ("play")).catch(() => {});
-  }
-}
-
-function stoppen() {
-  if (zustand !== "play" && zustand !== "pause") return;
-  video.pause();
-  video.currentTime = 0;
-  setZ("stop");
-}
-
-function springe(delta) {
-  if (zustand !== "play" && zustand !== "pause" && zustand !== "stop") return;
-  const dauer = video.duration || 0;
-  video.currentTime = Math.min(Math.max(0, video.currentTime + delta), Math.max(0, dauer - 0.1));
-  osd(delta < 0 ? "◀◀ Rew" : "Ff ▶▶");
-  aktualisiereZeit();
-}
-
-function lauter(delta) {
-  lautstaerke = Math.min(10, Math.max(0, lautstaerke + delta));
-  video.volume = lautstaerke / 10;
-  osd("Vol " + "■".repeat(lautstaerke) + "□".repeat(10 - lautstaerke));
-}
-
-video.addEventListener("timeupdate", aktualisiereZeit);
-video.addEventListener("ended", () => { video.currentTime = 0; setZ("stop"); osd("Ende", true); });
-video.addEventListener("error", () => {
   if (!geladen || !video.getAttribute("src")) return;
-  statusEl.textContent = "Video nicht gefunden / nicht lesbar: " + videoUrl(geladen.i);
-  setZ("none");
-  osd("Datei fehlt", true);
-});
+  if (video.paused) video.play().catch(() => {}); else video.pause();
+}
 
-btn.play.addEventListener("click", togglePlay);
-btn.stop.addEventListener("click", stoppen);
-btn.rew.addEventListener("click", () => springe(-SPRUNG_SEK));
-btn.ff.addEventListener("click", () => springe(SPRUNG_SEK));
-btn.eject.addEventListener("click", auswerfen);
-btn.volm.addEventListener("click", () => lauter(-1));
-btn.volp.addEventListener("click", () => lauter(1));
-
+screenEl.addEventListener("click", togglePlay);
 document.addEventListener("keydown", e => {
   if (e.code === "Space" && e.target === document.body) { e.preventDefault(); togglePlay(); }
 });
+slot.addEventListener("click", () => auswerfen());
+
+video.addEventListener("ended", () => { video.currentTime = 0; });
+video.addEventListener("error", () => {
+  if (!geladen || !video.getAttribute("src")) return;
+  statusEl.textContent = "Video nicht gefunden / nicht lesbar: " + videoUrl(geladen.i);
+  auswerfen();
+});
 
 
-/* =====================================================================
-   KASSETTEN AUFBAUEN
-   ===================================================================== */
+/* ---------- Kassetten aufbauen ---------- */
 const kassetten = KASSETTEN.map((k, i) => {
   const home = document.createElement("div");
   home.className = "home";
   const el = document.createElement("div");
   el.className = "cassette";
-  el.innerHTML = `<div class="label"><span class="no"></span><span class="title"></span></div>`;
-  el.querySelector(".no").textContent = String(i + 1).padStart(2, "0");
-  el.querySelector(".title").textContent = k.titel;   // textContent: Sonderzeichen sind unkritisch
+  el.innerHTML = `<div class="label"><span></span></div>`;
+  el.querySelector("span").textContent = k.titel;
   home.appendChild(el);
   shelf.appendChild(home);
-  const c = { i, el, home, state: "home" };           // state: home | dragging | moving | inserted
+  const c = { i, el, home, state: "home" };    // state: home | dragging | moving | inserted
   el.addEventListener("pointerdown", e => greifen(e, c));
   el.addEventListener("pointermove", ziehen);
   el.addEventListener("pointerup", loslassen);
@@ -222,15 +96,13 @@ const kassetten = KASSETTEN.map((k, i) => {
 });
 
 
-/* =====================================================================
-   KASSETTEN ZIEHEN
-   ===================================================================== */
+/* ---------- Ziehen ---------- */
 let drag = null;
 
 function ueberSlot(el) {
   const r = el.getBoundingClientRect(), s = slot.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  return cx > s.left - 50 && cx < s.right + 50 && cy > s.top - 70 && cy < s.bottom + 70;
+  return cx > s.left - 60 && cx < s.right + 60 && cy > s.top - 90 && cy < s.bottom + 90;
 }
 
 function greifen(e, c) {
@@ -269,8 +141,8 @@ function loslassen() {
   if (ok) einschieben(c); else zurueck(c);
 }
 
-/** Kassette fliegt zurück an ihren Platz im Archiv */
-function zurueck(c, verzoegerung = 0) {
+/** Kassette fliegt zurück an ihren Platz */
+function zurueck(c) {
   const el = c.el, h = c.home.getBoundingClientRect();
   c.state = "moving";
   el.style.transition = "left .45s cubic-bezier(.2,.8,.2,1), top .45s cubic-bezier(.2,.8,.2,1)," +
@@ -286,13 +158,11 @@ function zurueck(c, verzoegerung = 0) {
     el.removeAttribute("style");
     c.home.classList.remove("empty");
     c.state = "home";
-  }, 480 + verzoegerung);
+  }, 480);
 }
 
 
-/* =====================================================================
-   EINSCHIEBEN / AUSWERFEN
-   ===================================================================== */
+/* ---------- Einschieben / Auswerfen ---------- */
 const FLACH = "perspective(500px) rotateX(78deg) scale(.9)";
 
 function einschieben(c) {
@@ -301,6 +171,7 @@ function einschieben(c) {
   c.state = "moving";
   geladen = c;
   statusEl.textContent = "";
+  slot.classList.add("loaded");
   el.style.transition = "left .35s ease, top .35s ease, transform .5s ease .1s, opacity .25s ease .4s";
   el.style.left = (s.left + s.width / 2 - w / 2) + "px";
   el.style.top  = (s.top + s.height / 2 - h / 2) + "px";
@@ -324,7 +195,8 @@ function auswerfen() {
   video.pause();
   video.removeAttribute("src");
   video.load();
-  setZ("none");
+  screenEl.classList.remove("on");
+  slot.classList.remove("loaded");
 
   // Kassette erscheint flach im Schlitz, richtet sich auf und fliegt zurück
   const s = slot.getBoundingClientRect();
@@ -345,9 +217,3 @@ function auswerfen() {
     setTimeout(() => { auswerfenLaeuft = false; }, 500);
   }, 380);
 }
-
-
-/* =====================================================================
-   INIT
-   ===================================================================== */
-setZ("none");
