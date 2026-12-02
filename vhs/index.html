@@ -10,9 +10,10 @@
 <style>
   :root {
     --bg:     #ffffff;
-    --paper:  #f6f5f0;
+    --green:  #1fb360;   /* Hauptfarbe: 3. OG */
+    --green-d:#168a4a;
+    --green-l:#e6f6ed;
     --blue:   #2b3cf2;
-    --green:  #1fb360;
     --pink:   #f59ac4;
     --orange: #f0562a;
     --yellow: #f5d90a;
@@ -43,7 +44,7 @@
     position: absolute; z-index: 0;
     pointer-events: none;
     fill: none;
-    stroke: var(--blue);
+    stroke: var(--green);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -58,7 +59,7 @@
     border-radius: 6px;
     overflow: hidden;
     box-shadow:
-      0 0 0 14px var(--blue),
+      0 0 0 14px var(--green),
       14px 14px 0 14px var(--ink);
   }
   .screen video {
@@ -85,21 +86,26 @@
     background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 38%);
   }
 
-  /* ================= SCHLITZ ================= */
+  /* ================= SCHLITZ (kassettengroß) ================= */
   .slot {
     position: relative;
-    width: 52%;
-    height: 28px;
-    margin: 56px auto 0;
-  }
-  .slot::before {
-    content: "";
-    position: absolute; left: 0; right: 0; top: 9px; height: 10px;
-    border-radius: 5px;
+    width: min(300px, 64%);
+    aspect-ratio: 187 / 103;
+    margin: 64px auto 0;
+    border-radius: 6px;
     background: var(--ink);
-    transition: box-shadow .25s, background .25s;
+    border: 3px solid var(--green);
+    box-shadow:
+      inset 0 8px 14px rgba(0,0,0,.65),
+      6px 6px 0 var(--green-l);
+    transition: border-color .25s, box-shadow .25s;
   }
-  .slot.ready::before { background: var(--green); box-shadow: 0 0 0 4px rgba(31,179,96,.25); }
+  .slot.ready {
+    border-color: var(--green);
+    box-shadow:
+      inset 0 8px 14px rgba(0,0,0,.65),
+      0 0 0 6px rgba(31,179,96,.35);
+  }
 
   /* ================= KASSETTEN ================= */
   .shelf {
@@ -115,24 +121,24 @@
     border: 2px dashed transparent;
     transition: border-color .2s;
   }
-  .home.empty { border-color: var(--blue); }
+  .home.empty { border-color: var(--green); }
 
   .cassette {
     position: absolute; inset: 0;
     border-radius: 4px;
-    background: var(--blue);
+    background: var(--green);
     box-shadow: 4px 4px 0 var(--ink);
     cursor: grab;
     touch-action: none;
     transition: transform .15s, box-shadow .15s;
   }
-  /* Farbkonzept des Plakats: jede Kassette ein Stockwerk */
-  .home:nth-child(6n+1) .cassette { background: var(--orange); }
-  .home:nth-child(6n+2) .cassette { background: var(--blue); }
-  .home:nth-child(6n+3) .cassette { background: var(--pink); }
-  .home:nth-child(6n+4) .cassette { background: var(--green); }
-  .home:nth-child(6n+5) .cassette { background: var(--yellow); }
-  .home:nth-child(6n+6) .cassette { background: var(--ink); }
+  /* Grün als Hauptfarbe, dazu Akzentfarben aus dem Plakat */
+  .home:nth-child(6n+1) .cassette { background: var(--green); }
+  .home:nth-child(6n+2) .cassette { background: var(--ink); }
+  .home:nth-child(6n+3) .cassette { background: var(--green); }
+  .home:nth-child(6n+4) .cassette { background: var(--pink); }
+  .home:nth-child(6n+5) .cassette { background: var(--green); }
+  .home:nth-child(6n+6) .cassette { background: var(--yellow); }
 
   .cassette:hover { transform: translateY(-2px); }
   .cassette.held {
@@ -141,6 +147,11 @@
     transform: scale(1.06) rotate(-2.5deg);
     box-shadow: 10px 14px 0 rgba(17,17,17,.9);
   }
+  .cassette.inslot {               /* liegt im Schlitz */
+    box-shadow: none;
+  }
+  .cassette.inslot:hover { transform: none; }
+
   .label {
     position: absolute;
     left: 8%; right: 8%; top: 22%; bottom: 22%;
@@ -169,7 +180,8 @@
   }
 
   @media (max-width: 560px) {
-    .screen { box-shadow: 0 0 0 10px var(--blue), 10px 10px 0 10px var(--ink); }
+    .screen { box-shadow: 0 0 0 10px var(--green), 10px 10px 0 10px var(--ink); }
+    .slot { width: min(260px, 72%); }
     .shelf { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
   }
 </style>
