@@ -207,12 +207,8 @@ function zurueck(c) {
 // und lässt sich dort wieder herausziehen.
 function slotMasse() {
   const s = slot.getBoundingClientRect();
-  const w = s.width * 0.94, h = s.height * 0.94;
-  return {
-    w, h,
-    left: s.left + s.width / 2 - w / 2,
-    top:  s.top  + s.height / 2 - h / 2,
-  };
+  // Schlitz und Kassette sind exakt gleich groß
+  return { w: s.width, h: s.height, left: s.left, top: s.top };
 }
 
 function einschieben(c) {
