@@ -14,9 +14,9 @@ const L2 = "Duis aute irure dolor in reprehenderit in voluptate velit esse cillu
 const L3 = "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.";
 
 const ABSCHNITTE = [
-  { label: "Inhalt",       text: L1 + "\n\n" + L2 },
-  { label: "Szenografie",  text: L3 },
-  { label: "Botschaft",    text: L2 },
+  { label: "Überschtift 1",       text: L1 + "\n\n" + L2 },
+  { label: "Überschtift 2",  text: L3 },
+  { label: "Überschtift 3",    text: L2 },
 ];
 
 const PROGRAMME = [
