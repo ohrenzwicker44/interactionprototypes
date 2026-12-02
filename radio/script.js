@@ -2,17 +2,30 @@
    PROGRAMM-TEXTE  –  HIER KANNST DU DIE TEXTE BEARBEITEN
    ---------------------------------------------------------------------
    Jeder Eintrag entspricht einem Programm (Reihenfolge = gen1 … gen6).
-     jahr:   Position auf dem Jahresstrahl (zwischen JAHR_START und JAHR_ENDE)
-     titel:  die Überschrift auf der Texttafel
-     inhalt: der Fließtext (Zeilenumbrüche mit \n sind möglich)
+     jahr:       Position auf dem Jahresstrahl (zwischen JAHR_START und JAHR_ENDE)
+     titel:      die Überschrift auf der Texttafel
+     abschnitte: die Sinnabschnitte des Textes. Jeder Abschnitt hat
+                   label: kleine Zwischenüberschrift (z. B. "Inhalt"; leer lassen = ohne)
+                   text:  der Text. Eine Leerzeile (\n\n) beginnt einen neuen Absatz.
+   (Alternativ geht auch ein einfaches  inhalt: "…"  statt abschnitte.)
    ===================================================================== */
+const L1 = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.";
+const L2 = "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.";
+const L3 = "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.";
+
+const ABSCHNITTE = [
+  { label: "Inhalt",       text: L1 + "\n\n" + L2 },
+  { label: "Szenografie",  text: L3 },
+  { label: "Botschaft",    text: L2 },
+];
+
 const PROGRAMME = [
-  { jahr: 1960, titel: "Generation 1", inhalt: "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet." },   // sound/gen1.mp3
-  { jahr: 1972, titel: "Generation 2", inhalt: "Inhalt" },   // sound/gen2.mp3
-  { jahr: 1984, titel: "Generation 3", inhalt: "Inhalt" },   // sound/gen3.mp3
-  { jahr: 1996, titel: "Generation 4", inhalt: "Inhalt" },   // sound/gen4.mp3
-  { jahr: 2008, titel: "Generation 5", inhalt: "Inhalt" },   // sound/gen5.mp3
-  { jahr: 2020, titel: "Generation 6", inhalt: "Inhalt" },   // sound/gen6.mp3
+  { jahr: 1960, titel: "Generation 1", abschnitte: ABSCHNITTE },   // sound/gen1.mp3
+  { jahr: 1972, titel: "Generation 2", abschnitte: ABSCHNITTE },   // sound/gen2.mp3
+  { jahr: 1984, titel: "Generation 3", abschnitte: ABSCHNITTE },   // sound/gen3.mp3
+  { jahr: 1996, titel: "Generation 4", abschnitte: ABSCHNITTE },   // sound/gen4.mp3
+  { jahr: 2008, titel: "Generation 5", abschnitte: ABSCHNITTE },   // sound/gen5.mp3
+  { jahr: 2020, titel: "Generation 6", abschnitte: ABSCHNITTE },   // sound/gen6.mp3
 ];
 /* ===================== ENDE DER PROGRAMM-TEXTE ===================== */
 
@@ -202,7 +215,25 @@ function zeigeText(i) {
   const p = PROGRAMME[i];
   metaEl.textContent = `Programm ${i + 1} · ${fmt(p.jahr)}`;
   titelEl.textContent = p.titel;
-  inhaltEl.textContent = p.inhalt;
+  // Text in Sinnabschnitte und Absätze gliedern
+  inhaltEl.textContent = "";
+  const abschnitte = p.abschnitte || [{ label: "", text: p.inhalt || "" }];
+  abschnitte.forEach(a => {
+    const sek = document.createElement("div");
+    sek.className = "sektion";
+    const lab = document.createElement("div");
+    lab.className = "sektion-label";
+    lab.textContent = a.label || "";
+    const body = document.createElement("div");
+    body.className = "sektion-text";
+    String(a.text).split(/\n\s*\n/).forEach(absatz => {
+      const par = document.createElement("p");
+      par.textContent = absatz.trim();
+      body.appendChild(par);
+    });
+    sek.append(lab, body);
+    inhaltEl.appendChild(sek);
+  });
 }
 
 function beiBewegung() {
