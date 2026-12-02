@@ -2,17 +2,17 @@
    PROGRAMM-TEXTE  –  HIER KANNST DU DIE TEXTE BEARBEITEN
    ---------------------------------------------------------------------
    Jeder Eintrag entspricht einem Programm (Reihenfolge = gen1 … gen6).
-     frequenz: Position auf der Skala in MHz (zwischen 87.5 und 108)
-     titel:    die Überschrift auf der Texttafel
-     inhalt:   der Fließtext (Zeilenumbrüche mit \n sind möglich)
+     jahr:   Position auf dem Jahresstrahl (zwischen JAHR_START und JAHR_ENDE)
+     titel:  die Überschrift auf der Texttafel
+     inhalt: der Fließtext (Zeilenumbrüche mit \n sind möglich)
    ===================================================================== */
 const PROGRAMME = [
-  { frequenz:  89.0, titel: "Generation 1", inhalt: "Inhalt" },   // sound/gen1.mp3
-  { frequenz:  92.5, titel: "Generation 2", inhalt: "Inhalt" },   // sound/gen2.mp3
-  { frequenz:  96.0, titel: "Generation 3", inhalt: "Inhalt" },   // sound/gen3.mp3
-  { frequenz:  99.5, titel: "Generation 4", inhalt: "Inhalt" },   // sound/gen4.mp3
-  { frequenz: 103.0, titel: "Generation 5", inhalt: "Inhalt" },   // sound/gen5.mp3
-  { frequenz: 106.5, titel: "Generation 6", inhalt: "Inhalt" },   // sound/gen6.mp3
+  { jahr: 1960, titel: "Generation 1", inhalt: "Inhalt" },   // sound/gen1.mp3
+  { jahr: 1972, titel: "Generation 2", inhalt: "Inhalt" },   // sound/gen2.mp3
+  { jahr: 1984, titel: "Generation 3", inhalt: "Inhalt" },   // sound/gen3.mp3
+  { jahr: 1996, titel: "Generation 4", inhalt: "Inhalt" },   // sound/gen4.mp3
+  { jahr: 2008, titel: "Generation 5", inhalt: "Inhalt" },   // sound/gen5.mp3
+  { jahr: 2020, titel: "Generation 6", inhalt: "Inhalt" },   // sound/gen6.mp3
 ];
 /* ===================== ENDE DER PROGRAMM-TEXTE ===================== */
 
@@ -23,8 +23,8 @@ const PROGRAMME = [
 const CROSSFADE_SEK         = 0.5;   // Dauer des Crossfades
 const STOPP_VERZOEGERUNG_MS = 250;   // so lange ohne Bewegung = "Regler steht"
 const MAX_WINKEL            = 150;   // Regler dreht von -150° bis +150°
-const F_MIN = 87.5;                  // Skalenanfang in MHz
-const F_MAX = 108;                   // Skalenende in MHz
+const JAHR_START = 1950;             // Anfang des Jahresstrahls
+const JAHR_ENDE  = 2030;             // Ende des Jahresstrahls
 
 // Audiodateien (relativ zu index.html)
 const NOISE_PFAD = "sound/noise.mp3";
@@ -41,34 +41,34 @@ const lamp = $("lamp"), freqEl = $("freq"), statusEl = $("status");
 const plate = $("plate"), metaEl = $("plateMeta"),
       titelEl = $("plateTitel"), inhaltEl = $("plateInhalt");
 
-const proz = f => ((f - F_MIN) / (F_MAX - F_MIN)) * 100;
-const fmt  = f => f.toFixed(1).replace(".", ",");
+const proz = j => ((j - JAHR_START) / (JAHR_ENDE - JAHR_START)) * 100;
+const fmt  = j => String(Math.round(j));
 
 
 /* =====================================================================
-   SKALA AUFBAUEN (realistische FM-Skala 88–108 MHz)
+   JAHRESSTRAHL AUFBAUEN
    ===================================================================== */
 const markerEls = [];
 (function baueSkala() {
-  for (let f = 88; f <= 108; f += 0.5) {
-    const ganz  = Number.isInteger(f);
-    const major = f % 4 === 0;
+  for (let j = JAHR_START; j <= JAHR_ENDE; j += 1) {
+    const major = j % 10 === 0;
+    const ganz  = j % 5 === 0;
     const t = document.createElement("div");
     t.className = "tick " + (major ? "major" : ganz ? "whole" : "half");
-    t.style.left = proz(f) + "%";
+    t.style.left = proz(j) + "%";
     scaleEl.insertBefore(t, needle);
     if (major) {
       const n = document.createElement("div");
       n.className = "num";
-      n.textContent = f;
-      n.style.left = proz(f) + "%";
+      n.textContent = j;
+      n.style.left = proz(j) + "%";
       scaleEl.insertBefore(n, needle);
     }
   }
   PROGRAMME.forEach((p, i) => {
     const s = document.createElement("div");
     s.className = "station";
-    s.style.left = proz(p.frequenz) + "%";
+    s.style.left = proz(p.jahr) + "%";
     s.innerHTML = `<i></i><span>${i + 1}</span>`;
     scaleEl.insertBefore(s, needle);
     markerEls.push(s);
@@ -170,37 +170,37 @@ function aktualisiereAudio(sofort = false) {
 /* =====================================================================
    REGLER-ZUSTAND
    ===================================================================== */
-const frequenzAusWinkel = w => F_MIN + ((w + MAX_WINKEL) / (MAX_WINKEL * 2)) * (F_MAX - F_MIN);
-const winkelAusFrequenz = f => -MAX_WINKEL + ((f - F_MIN) / (F_MAX - F_MIN)) * MAX_WINKEL * 2;
+const jahrAusWinkel = w => JAHR_START + ((w + MAX_WINKEL) / (MAX_WINKEL * 2)) * (JAHR_ENDE - JAHR_START);
+const winkelAusJahr = j => -MAX_WINKEL + ((j - JAHR_START) / (JAHR_ENDE - JAHR_START)) * MAX_WINKEL * 2;
 
-function naechsterSender(f) {
+function naechsterSender(j) {
   let best = 0, dist = Infinity;
   PROGRAMME.forEach((p, i) => {
-    const d = Math.abs(p.frequenz - f);
+    const d = Math.abs(p.jahr - j);
     if (d < dist) { dist = d; best = i; }
   });
   return best;
 }
 
-let winkel = winkelAusFrequenz(PROGRAMME[0].frequenz);
-let aktuellerSender = naechsterSender(frequenzAusWinkel(winkel));
+let winkel = winkelAusJahr(PROGRAMME[0].jahr);
+let aktuellerSender = naechsterSender(jahrAusWinkel(winkel));
 let dreht = false;
 let stoppTimer = null;
 let zeigerGedrueckt = false;
 
 function zeichne() {
-  const f = frequenzAusWinkel(winkel);
+  const j = jahrAusWinkel(winkel);
   knob.style.transform = `rotate(${winkel}deg)`;
-  needle.style.left = proz(f) + "%";
-  freqEl.textContent = fmt(f);
-  const s = naechsterSender(f);
+  needle.style.left = proz(j) + "%";
+  freqEl.textContent = fmt(j);
+  const s = naechsterSender(j);
   markerEls.forEach((m, i) => m.classList.toggle("active", i === s));
   knob.setAttribute("aria-valuenow", s + 1);
 }
 
 function zeigeText(i) {
   const p = PROGRAMME[i];
-  metaEl.textContent = `Programm ${i + 1} · ${fmt(p.frequenz)} MHz`;
+  metaEl.textContent = `Programm ${i + 1} · ${fmt(p.jahr)}`;
   titelEl.textContent = p.titel;
   inhaltEl.textContent = p.inhalt;
 }
@@ -224,7 +224,7 @@ function planeStopp() {
 
 function beiStopp() {
   dreht = false;
-  aktuellerSender = naechsterSender(frequenzAusWinkel(winkel));
+  aktuellerSender = naechsterSender(jahrAusWinkel(winkel));
   zeigeText(aktuellerSender);
   plate.classList.remove("tuning");
   aktualisiereAudio();              // Crossfade: Rauschen -> Programm
