@@ -9,12 +9,12 @@
    Weniger Kassetten: Zeilen löschen.
    ===================================================================== */
 const KASSETTEN = [
-  { titel: "Titel 1" },   // videos/vhs1.mp4
-  { titel: "Titel 2" },   // videos/vhs2.mp4
-  { titel: "Titel 3" },   // videos/vhs3.mp4
-  { titel: "Titel 4" },   // videos/vhs4.mp4
-  { titel: "Titel 5" },   // videos/vhs5.mp4
-  { titel: "Titel 6" },   // videos/vhs6.mp4
+  { titel: "Generationen in China" },   // videos/vhs1.mp4
+  { titel: "Generationen in Indien" },   // videos/vhs2.mp4
+  { titel: "Generationen in Japan" },   // videos/vhs3.mp4
+  { titel: "Generationen in Ägypten" },   // videos/vhs4.mp4
+  { titel: "Generationen in Nigeria" },   // videos/vhs5.mp4
+  { titel: "Generationen in BRasilien" },   // videos/vhs6.mp4
 ];
 /* ===================== ENDE DER KASSETTEN-TITEL ===================== */
 
