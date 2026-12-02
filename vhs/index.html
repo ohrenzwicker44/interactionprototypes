@@ -4,44 +4,62 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VHS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:       #efefec;
-    --white:    #fbfbf9;
-    --line:     #d6d6d1;
-    --grey:     #8d8d88;
-    --graphite: #232323;
-    --ink:      #141414;
-    --green:    #1fcf7a;
-    --mono: "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    --bg:     #ffffff;
+    --paper:  #f6f5f0;
+    --blue:   #2b3cf2;
+    --green:  #1fb360;
+    --pink:   #f59ac4;
+    --orange: #f0562a;
+    --yellow: #f5d90a;
+    --ink:    #111111;
+    --grey:   #7d7d78;
+    --wide: "Unbounded", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --text: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
+    position: relative;
+    overflow-x: hidden;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--text);
     -webkit-font-smoothing: antialiased;
     display: flex;
     justify-content: center;
-    padding: 7vh 16px 9vh;
+    padding: 8vh 16px 9vh;
     user-select: none;
     -webkit-user-select: none;
   }
-  .wrap { width: min(640px, 100%); }
+  .wrap { position: relative; z-index: 1; width: min(640px, 100%); }
+
+  /* handgezeichnete Linien wie auf dem Plakat */
+  .stroke {
+    position: absolute; z-index: 0;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--blue);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .stroke.a { top: 3vh; left: -4vw; width: 62vw; max-width: 760px; }
+  .stroke.b { bottom: 4vh; right: -4vw; width: 70vw; max-width: 860px; }
 
   /* ================= BILDSCHIRM ================= */
   .screen {
     position: relative;
     aspect-ratio: 4 / 3;
     background: #0c0c0c;
-    border-radius: 34px / 28px;
+    border-radius: 6px;
     overflow: hidden;
     box-shadow:
-      0 0 0 10px var(--white),
-      0 0 0 11px var(--line),
-      0 26px 50px rgba(0,0,0,.16),
-      inset 0 0 60px rgba(0,0,0,.7);
+      0 0 0 14px var(--blue),
+      14px 14px 0 14px var(--ink);
   }
   .screen video {
     position: absolute; inset: 0;
@@ -60,12 +78,11 @@
     transition: opacity .4s;
   }
   .screen.on canvas { opacity: 0; }
-  .screen::after {                 /* Glasreflex */
+  .screen::after {
     content: "";
     position: absolute; inset: 0;
     pointer-events: none;
     background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 38%);
-    box-shadow: inset 0 0 50px rgba(0,0,0,.55);
   }
 
   /* ================= SCHLITZ ================= */
@@ -73,93 +90,106 @@
     position: relative;
     width: 52%;
     height: 28px;
-    margin: 38px auto 0;
+    margin: 56px auto 0;
   }
-  .slot::before {                  /* ganz schlichter Einschub */
+  .slot::before {
     content: "";
-    position: absolute; left: 0; right: 0; top: 11px; height: 6px;
-    border-radius: 3px;
-    background: var(--graphite);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,.7);
-    transition: box-shadow .25s;
+    position: absolute; left: 0; right: 0; top: 9px; height: 10px;
+    border-radius: 5px;
+    background: var(--ink);
+    transition: box-shadow .25s, background .25s;
   }
-  .slot.ready::before { box-shadow: inset 0 1px 2px rgba(0,0,0,.7), 0 0 0 2px var(--green); }
+  .slot.ready::before { background: var(--green); box-shadow: 0 0 0 4px rgba(31,179,96,.25); }
 
   /* ================= KASSETTEN ================= */
   .shelf {
     margin-top: 56px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 18px;
+    gap: 20px;
   }
   .home {
     position: relative;
     aspect-ratio: 187 / 103;
     border-radius: 5px;
-    border: 1px dashed transparent;
+    border: 2px dashed transparent;
     transition: border-color .2s;
   }
-  .home.empty { border-color: var(--line); }
+  .home.empty { border-color: var(--blue); }
 
   .cassette {
     position: absolute; inset: 0;
     border-radius: 4px;
-    background: var(--graphite);
-    box-shadow: 0 6px 14px rgba(0,0,0,.2);
+    background: var(--blue);
+    box-shadow: 4px 4px 0 var(--ink);
     cursor: grab;
     touch-action: none;
     transition: transform .15s, box-shadow .15s;
   }
+  /* Farbkonzept des Plakats: jede Kassette ein Stockwerk */
+  .home:nth-child(6n+1) .cassette { background: var(--orange); }
+  .home:nth-child(6n+2) .cassette { background: var(--blue); }
+  .home:nth-child(6n+3) .cassette { background: var(--pink); }
+  .home:nth-child(6n+4) .cassette { background: var(--green); }
+  .home:nth-child(6n+5) .cassette { background: var(--yellow); }
+  .home:nth-child(6n+6) .cassette { background: var(--ink); }
+
   .cassette:hover { transform: translateY(-2px); }
   .cassette.held {
     z-index: 100;
     cursor: grabbing;
     transform: scale(1.06) rotate(-2.5deg);
-    box-shadow: 0 22px 36px rgba(0,0,0,.32);
+    box-shadow: 10px 14px 0 rgba(17,17,17,.9);
   }
   .label {
     position: absolute;
-    left: 9%; right: 9%; top: 24%; bottom: 24%;
-    background: var(--white);
+    left: 8%; right: 8%; top: 22%; bottom: 22%;
+    background: #fff;
     border-radius: 2px;
     display: flex; align-items: center;
     padding: 0 12px;
     overflow: hidden;
   }
   .label span {
-    font-family: var(--mono);
-    font-size: 11px;
+    font-family: var(--wide);
+    font-weight: 500;
+    font-size: 10px;
     line-height: 1.3;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    letter-spacing: .06em;
     color: var(--ink);
     overflow-wrap: anywhere;
   }
 
   .status {
-    margin-top: 24px;
+    margin-top: 28px;
     min-height: 1em;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--grey);
+    font-family: var(--text);
+    font-size: 12px;
+    color: var(--orange);
   }
 
   @media (max-width: 560px) {
-    .screen { border-radius: 26px / 22px; }
-    .shelf { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .screen { box-shadow: 0 0 0 10px var(--blue), 10px 10px 0 10px var(--ink); }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
   }
 </style>
 </head>
 <body>
 
 <!--
-  ============================================================
-  KASSETTEN-TITEL
-  Die Titel auf den Kassetten stehen in der Datei script.js
-  ganz oben im Block "KASSETTEN-TITEL". Hier im HTML muss
-  nichts geändert werden.
-  ============================================================
+  KASSETTEN-TITEL: stehen in script.js im Block "KASSETTEN-TITEL".
+  Hier im HTML muss nichts geändert werden.
 -->
+
+<!-- dekorative Linien (nur Optik) -->
+<svg class="stroke a" viewBox="0 0 700 120" aria-hidden="true">
+  <path d="M0 40 C120 34 240 48 360 42 S600 36 700 44" stroke-width="12"/>
+  <path d="M60 40 C58 70 62 95 60 118" stroke-width="12"/>
+</svg>
+<svg class="stroke b" viewBox="0 0 800 140" aria-hidden="true">
+  <path d="M0 100 C140 92 280 108 420 98 S700 92 800 100" stroke-width="12"/>
+  <path d="M760 100 C762 70 758 40 760 8" stroke-width="12"/>
+</svg>
 
 <main class="wrap">
   <div class="screen" id="screen">
