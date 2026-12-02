@@ -4,54 +4,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --black:  #0e0e0e;
-    --dark:   #1c1c1c;
-    --body-a: #323232;
-    --body-b: #242424;
-    --grey:   #6f6f6f;
-    --light:  #bdbdbd;
-    --paper:  #e7e3d8;   /* off-white */
-    --ink:    #151515;
+    --bg:     #ffffff;
+    --blue:   #2b3cf2;
+    --blue-d: #1f2ccb;
+    --green:  #1fb360;
+    --pink:   #f59ac4;
+    --orange: #f0562a;
+    --yellow: #f5d90a;
+    --ink:    #111111;
+    --grey:   #7d7d78;
+    --paper:  #f6f5f0;
+    --wide: "Unbounded", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --text: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    background: var(--black);
-    color: var(--paper);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    position: relative;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--text);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 7vh 16px 10vh;
+    padding: 8vh 16px 10vh;
     -webkit-font-smoothing: antialiased;
   }
+  .radio, .plate, .status { position: relative; z-index: 1; }
+
+  /* handgezeichnete Linien wie auf dem Plakat */
+  .stroke {
+    position: absolute; z-index: 0;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--blue);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .stroke.a { top: 3vh; left: -4vw; width: 60vw; max-width: 760px; }
+  .stroke.b { bottom: 4vh; right: -4vw; width: 70vw; max-width: 860px; }
 
   /* ================= GEHÄUSE ================= */
   .radio {
     width: min(780px, 100%);
-    background: linear-gradient(180deg, var(--body-a), var(--body-b));
-    border-radius: 28px;
+    background: var(--blue);
+    border-radius: 10px;
     padding: 26px;
     display: grid;
     grid-template-columns: 1fr 1.35fr;
     gap: 26px;
-    box-shadow:
-      0 30px 60px rgba(0,0,0,.6),
-      inset 0 1px 0 rgba(255,255,255,.08),
-      inset 0 -2px 0 rgba(0,0,0,.4);
+    box-shadow: 10px 10px 0 var(--ink);
   }
 
   /* Lautsprecher-Gitter */
   .grille {
-    border-radius: 16px;
+    border-radius: 6px;
     min-height: 270px;
-    background-color: #202020;
-    background-image: radial-gradient(circle, #070707 2.3px, transparent 2.8px);
+    background-color: var(--blue-d);
+    background-image: radial-gradient(circle, #ffffff 2.3px, transparent 2.8px);
     background-size: 13px 13px;
     background-position: 6px 6px;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.06);
   }
 
   .panel {
@@ -65,23 +83,23 @@
   .dial {
     position: relative;
     height: 128px;
-    background: linear-gradient(180deg, #ece8dc, #dcd8cb);
-    border-radius: 8px;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.08);
+    background: #ffffff;
+    border-radius: 4px;
     overflow: hidden;
     color: var(--ink);
   }
   .dial .tag {
     position: absolute;
     bottom: 9px;
+    font-family: var(--wide);
     font-size: 9px;
-    letter-spacing: .2em;
-    color: #55524a;
+    letter-spacing: .15em;
+    color: var(--blue);
   }
   .dial .tag.l { left: 14px; }
   .dial .tag.r { right: 14px; }
 
-  .scale {                       /* gemeinsames Koordinatensystem */
+  .scale {
     position: absolute;
     left: 6%; right: 6%;
     top: 0; bottom: 0;
@@ -94,47 +112,48 @@
   }
   .tick.half  { height: 10px; opacity: .55; }
   .tick.whole { height: 18px; opacity: .8; }
-  .tick.major { height: 28px; opacity: 1; width: 1.5px; }
+  .tick.major { height: 28px; opacity: 1; width: 2px; }
   .num {
     position: absolute;
     top: 12px;
     transform: translateX(-50%);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: .05em;
+    font-family: var(--wide);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .03em;
   }
-  .station {                     /* Sendermarken */
+  .station {
     position: absolute;
     bottom: 26px;
     transform: translateX(-50%);
     display: flex; flex-direction: column; align-items: center;
-    font-size: 9px;
-    color: #55524a;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--grey);
     gap: 2px;
   }
   .station i {
-    display: block; width: 6px; height: 6px;
-    border: 1px solid var(--ink);
+    display: block; width: 7px; height: 7px;
+    border: 1.5px solid var(--blue);
     border-radius: 50%;
     transition: background .2s;
   }
-  .station.active { color: var(--ink); font-weight: 700; }
-  .station.active i { background: var(--ink); }
+  .station.active { color: var(--orange); font-weight: 700; }
+  .station.active i { background: var(--orange); border-color: var(--orange); }
 
   .needle {
     position: absolute;
     top: 0; bottom: 0;
-    width: 2px;
-    margin-left: -1px;
-    background: var(--ink);
-    box-shadow: 1px 0 3px rgba(0,0,0,.25);
+    width: 3px;
+    margin-left: -1.5px;
+    background: var(--orange);
   }
   .needle::before {
     content: "";
-    position: absolute; top: 0; left: -3px;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 7px solid var(--ink);
+    position: absolute; top: 0; left: -4px;
+    border-left: 5.5px solid transparent;
+    border-right: 5.5px solid transparent;
+    border-top: 8px solid var(--orange);
   }
 
   /* ================= STEUERUNG ================= */
@@ -146,20 +165,24 @@
   }
   .readout { padding-bottom: 6px; }
   .readout .brand {
+    font-family: var(--wide);
     font-size: 10px;
-    letter-spacing: .32em;
-    color: var(--grey);
+    letter-spacing: .22em;
+    color: #ffffff;
     margin-bottom: 14px;
     display: flex; align-items: center; gap: 9px;
   }
   .lamp {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: #3a3a3a;
-    transition: background .3s, box-shadow .3s;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: transparent;
+    border: 2px solid #ffffff;
+    transition: background .3s, box-shadow .3s, border-color .3s;
   }
-  .lamp.on { background: var(--paper); box-shadow: 0 0 8px 1px rgba(231,227,216,.7); }
+  .lamp.on { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
   .freq {
-    font-size: 40px;
+    font-family: var(--wide);
+    color: #ffffff;
+    font-size: 36px;
     font-weight: 300;
     letter-spacing: -.02em;
     line-height: 1;
@@ -167,9 +190,10 @@
   }
   .freq small {
     font-size: 11px;
-    letter-spacing: .2em;
-    color: var(--grey);
-    margin-left: 6px;
+    font-weight: 500;
+    letter-spacing: .15em;
+    color: var(--pink);
+    margin-left: 8px;
   }
 
   .knob {
@@ -181,71 +205,71 @@
     touch-action: none;
     user-select: none;
     outline: none;
-    background: repeating-conic-gradient(from 0deg, #4a4a4a 0 2.5deg, #2a2a2a 2.5deg 5deg);
-    box-shadow: 0 10px 20px rgba(0,0,0,.6), 0 0 0 2px #151515;
+    background: repeating-conic-gradient(from 0deg, var(--pink) 0 2.5deg, #e87fad 2.5deg 5deg);
+    box-shadow: 5px 5px 0 var(--ink);
   }
   .knob:active { cursor: grabbing; }
-  .knob:focus-visible { box-shadow: 0 10px 20px rgba(0,0,0,.6), 0 0 0 2px #151515, 0 0 0 4px var(--paper); }
+  .knob:focus-visible { box-shadow: 5px 5px 0 var(--ink), 0 0 0 4px #ffffff; }
   .knob::after {                 /* Kappe */
     content: "";
     position: absolute; inset: 11px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 28%, #555, #262626 72%);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 2px 5px rgba(0,0,0,.6);
+    background: var(--orange);
   }
   .knob::before {                /* Markierung */
     content: "";
     position: absolute; z-index: 1;
     top: 17px; left: 50%;
-    width: 3px; height: 22px;
-    margin-left: -1.5px;
+    width: 4px; height: 24px;
+    margin-left: -2px;
     border-radius: 2px;
-    background: var(--paper);
+    background: #ffffff;
   }
 
   /* ================= TEXTTAFEL ================= */
   .plate {
-    position: relative;
     width: min(780px, 100%);
-    margin-top: 26px;
-    background: var(--paper);
+    margin-top: 40px;
+    background: #ffffff;
     color: var(--ink);
     padding: 30px 40px 34px;
-    border-radius: 4px;
-    box-shadow: 0 14px 30px rgba(0,0,0,.45);
+    border: 3px solid var(--blue);
+    border-radius: 6px;
   }
-  .plate::before, .plate::after {   /* Schrauben */
+  .plate::before {               /* kurzer Pinselstrich als Akzent */
     content: "";
-    position: absolute; top: 14px;
-    width: 7px; height: 7px; border-radius: 50%;
-    background: #bab5a6;
-    box-shadow: inset 0 1px 1px rgba(0,0,0,.35);
+    position: absolute; left: 40px; top: -8px;
+    width: 90px; height: 12px;
+    border-radius: 6px;
+    background: var(--blue);
   }
-  .plate::before { left: 14px; }
-  .plate::after  { right: 14px; }
 
   .plate .content { transition: opacity .3s; }
   .plate.tuning .content { opacity: .08; }
 
   .plate .meta {
-    font-size: 10px;
-    letter-spacing: .28em;
+    font-family: var(--text);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .2em;
     text-transform: uppercase;
-    color: #6a665b;
+    color: var(--orange);
     margin-bottom: 18px;
   }
   .plate h2 {
     margin: 0 0 14px;
-    font-size: 34px;
-    font-weight: 600;
+    font-family: var(--wide);
+    font-size: 30px;
+    font-weight: 300;
+    color: var(--blue);
     letter-spacing: -.02em;
-    line-height: 1.1;
+    line-height: 1.15;
   }
   .plate p {
     margin: 0;
     font-size: 15px;
-    line-height: 1.75;
-    color: #34322d;
+    line-height: 1.7;
+    color: var(--ink);
     white-space: pre-line;
     max-width: 60ch;
   }
@@ -254,43 +278,55 @@
     width: min(780px, 100%);
     margin-top: 14px;
     font-size: 12px;
-    color: var(--grey);
+    color: var(--orange);
     min-height: 1em;
   }
 
   /* ================= START ================= */
   #start {
     position: fixed; inset: 0; z-index: 10;
-    background: var(--black);
+    background: var(--blue);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
   }
   #start button {
-    background: none;
-    color: var(--paper);
-    border: 1px solid var(--paper);
+    background: #ffffff;
+    color: var(--blue);
+    border: 3px solid #ffffff;
     border-radius: 2px;
     padding: 16px 36px;
-    font: inherit;
+    font-family: var(--wide);
     font-size: 12px;
-    letter-spacing: .3em;
+    font-weight: 500;
+    letter-spacing: .15em;
     text-transform: uppercase;
     cursor: pointer;
     transition: background .2s, color .2s;
   }
-  #start button:hover { background: var(--paper); color: var(--black); }
-  #start button:disabled { opacity: .5; cursor: default; }
-  #start p { margin: 0; font-size: 11px; letter-spacing: .15em; color: var(--grey); }
+  #start button:hover { background: var(--blue); color: #ffffff; }
+  #start button:disabled { opacity: .6; cursor: default; }
+  #start p { margin: 0; font-size: 12px; letter-spacing: .15em; color: var(--pink); }
 
   @media (max-width: 640px) {
     .radio { grid-template-columns: 1fr; padding: 18px; }
     .grille { min-height: 110px; }
     .plate { padding: 28px 24px 30px; }
-    .plate h2 { font-size: 28px; }
+    .plate h2 { font-size: 24px; }
+    .plate::before { left: 24px; }
   }
 </style>
 </head>
 <body>
+
+<!-- dekorative Linien (nur Optik) -->
+<svg class="stroke a" viewBox="0 0 700 120" aria-hidden="true">
+  <path d="M0 40 C120 34 240 48 360 42 S600 36 700 44" stroke-width="12"/>
+  <path d="M60 40 C58 70 62 95 60 118" stroke-width="12"/>
+</svg>
+<svg class="stroke b" viewBox="0 0 800 140" aria-hidden="true">
+  <path d="M0 100 C140 92 280 108 420 98 S700 92 800 100" stroke-width="12"/>
+  <path d="M760 100 C762 70 758 40 760 8" stroke-width="12"/>
+</svg>
 
 <div id="start">
   <button id="startBtn">Radio einschalten</button>
@@ -321,12 +357,8 @@
 </main>
 
 <!--
-  ============================================================
-  TEXTTAFEL
-  Die Texte (Überschrift + Inhalt) für jedes Programm stehen
-  in der Datei script.js ganz oben im Block "PROGRAMM-TEXTE".
+  TEXTTAFEL: Die Texte stehen in script.js im Block "PROGRAMM-TEXTE".
   Hier im HTML muss nichts geändert werden.
-  ============================================================
 -->
 <section class="plate" id="plate">
   <div class="content">
