@@ -10,15 +10,15 @@
 <style>
   :root {
     --bg:     #ffffff;
+    --pink:   #f59ac4;   /* Hauptfarbe: 2. OG */
+    --pink-d: #e8629f;
+    --pink-dd:#e07fae;
     --blue:   #2b3cf2;
-    --blue-d: #1f2ccb;
     --green:  #1fb360;
-    --pink:   #f59ac4;
     --orange: #f0562a;
     --yellow: #f5d90a;
     --ink:    #111111;
     --grey:   #7d7d78;
-    --paper:  #f6f5f0;
     --wide: "Unbounded", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --text: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
@@ -43,7 +43,7 @@
     position: absolute; z-index: 0;
     pointer-events: none;
     fill: none;
-    stroke: var(--blue);
+    stroke: var(--pink);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -53,7 +53,7 @@
   /* ================= GEHÄUSE ================= */
   .radio {
     width: min(780px, 100%);
-    background: var(--blue);
+    background: var(--pink);
     border-radius: 10px;
     padding: 26px;
     display: grid;
@@ -66,7 +66,7 @@
   .grille {
     border-radius: 6px;
     min-height: 270px;
-    background-color: var(--blue-d);
+    background-color: var(--pink-dd);
     background-image: radial-gradient(circle, #ffffff 2.3px, transparent 2.8px);
     background-size: 13px 13px;
     background-position: 6px 6px;
@@ -79,7 +79,7 @@
     gap: 22px;
   }
 
-  /* ================= SKALA ================= */
+  /* ================= JAHRESSTRAHL ================= */
   .dial {
     position: relative;
     height: 128px;
@@ -94,7 +94,7 @@
     font-family: var(--wide);
     font-size: 9px;
     letter-spacing: .15em;
-    color: var(--blue);
+    color: var(--pink-d);
   }
   .dial .tag.l { left: 14px; }
   .dial .tag.r { right: 14px; }
@@ -110,7 +110,7 @@
     width: 1px;
     background: var(--ink);
   }
-  .tick.half  { height: 10px; opacity: .55; }
+  .tick.half  { height: 8px; opacity: .4; }
   .tick.whole { height: 18px; opacity: .8; }
   .tick.major { height: 28px; opacity: 1; width: 2px; }
   .num {
@@ -118,9 +118,9 @@
     top: 12px;
     transform: translateX(-50%);
     font-family: var(--wide);
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 500;
-    letter-spacing: .03em;
+    letter-spacing: 0;
   }
   .station {
     position: absolute;
@@ -134,26 +134,26 @@
   }
   .station i {
     display: block; width: 7px; height: 7px;
-    border: 1.5px solid var(--blue);
+    border: 1.5px solid var(--pink-d);
     border-radius: 50%;
     transition: background .2s;
   }
-  .station.active { color: var(--orange); font-weight: 700; }
-  .station.active i { background: var(--orange); border-color: var(--orange); }
+  .station.active { color: var(--blue); font-weight: 700; }
+  .station.active i { background: var(--blue); border-color: var(--blue); }
 
   .needle {
     position: absolute;
     top: 0; bottom: 0;
     width: 3px;
     margin-left: -1.5px;
-    background: var(--orange);
+    background: var(--blue);
   }
   .needle::before {
     content: "";
     position: absolute; top: 0; left: -4px;
     border-left: 5.5px solid transparent;
     border-right: 5.5px solid transparent;
-    border-top: 8px solid var(--orange);
+    border-top: 8px solid var(--blue);
   }
 
   /* ================= STEUERUNG ================= */
@@ -167,33 +167,27 @@
   .readout .brand {
     font-family: var(--wide);
     font-size: 10px;
-    letter-spacing: .22em;
-    color: #ffffff;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink);
     margin-bottom: 14px;
     display: flex; align-items: center; gap: 9px;
   }
   .lamp {
     width: 9px; height: 9px; border-radius: 50%;
     background: transparent;
-    border: 2px solid #ffffff;
+    border: 2px solid var(--ink);
     transition: background .3s, box-shadow .3s, border-color .3s;
   }
-  .lamp.on { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+  .lamp.on { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
   .freq {
     font-family: var(--wide);
-    color: #ffffff;
-    font-size: 36px;
+    color: var(--ink);
+    font-size: 40px;
     font-weight: 300;
     letter-spacing: -.02em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-  }
-  .freq small {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: .15em;
-    color: var(--pink);
-    margin-left: 8px;
   }
 
   .knob {
@@ -205,7 +199,7 @@
     touch-action: none;
     user-select: none;
     outline: none;
-    background: repeating-conic-gradient(from 0deg, var(--pink) 0 2.5deg, #e87fad 2.5deg 5deg);
+    background: repeating-conic-gradient(from 0deg, var(--blue) 0 2.5deg, var(--ink) 2.5deg 5deg);
     box-shadow: 5px 5px 0 var(--ink);
   }
   .knob:active { cursor: grabbing; }
@@ -214,7 +208,7 @@
     content: "";
     position: absolute; inset: 11px;
     border-radius: 50%;
-    background: var(--orange);
+    background: var(--yellow);
   }
   .knob::before {                /* Markierung */
     content: "";
@@ -223,7 +217,7 @@
     width: 4px; height: 24px;
     margin-left: -2px;
     border-radius: 2px;
-    background: #ffffff;
+    background: var(--ink);
   }
 
   /* ================= TEXTTAFEL ================= */
@@ -233,7 +227,7 @@
     background: #ffffff;
     color: var(--ink);
     padding: 30px 40px 34px;
-    border: 3px solid var(--blue);
+    border: 3px solid var(--pink);
     border-radius: 6px;
   }
   .plate::before {               /* kurzer Pinselstrich als Akzent */
@@ -241,7 +235,7 @@
     position: absolute; left: 40px; top: -8px;
     width: 90px; height: 12px;
     border-radius: 6px;
-    background: var(--blue);
+    background: var(--pink);
   }
 
   .plate .content { transition: opacity .3s; }
@@ -253,7 +247,7 @@
     font-weight: 500;
     letter-spacing: .2em;
     text-transform: uppercase;
-    color: var(--orange);
+    color: var(--blue);
     margin-bottom: 18px;
   }
   .plate h2 {
@@ -261,7 +255,7 @@
     font-family: var(--wide);
     font-size: 30px;
     font-weight: 300;
-    color: var(--blue);
+    color: var(--pink-d);
     letter-spacing: -.02em;
     line-height: 1.15;
   }
@@ -285,14 +279,14 @@
   /* ================= START ================= */
   #start {
     position: fixed; inset: 0; z-index: 10;
-    background: var(--blue);
+    background: var(--pink);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
   }
   #start button {
     background: #ffffff;
-    color: var(--blue);
-    border: 3px solid #ffffff;
+    color: var(--ink);
+    border: 3px solid var(--ink);
     border-radius: 2px;
     padding: 16px 36px;
     font-family: var(--wide);
@@ -301,11 +295,12 @@
     letter-spacing: .15em;
     text-transform: uppercase;
     cursor: pointer;
+    box-shadow: 5px 5px 0 var(--ink);
     transition: background .2s, color .2s;
   }
-  #start button:hover { background: var(--blue); color: #ffffff; }
+  #start button:hover { background: var(--ink); color: #ffffff; }
   #start button:disabled { opacity: .6; cursor: default; }
-  #start p { margin: 0; font-size: 12px; letter-spacing: .15em; color: var(--pink); }
+  #start p { margin: 0; font-size: 12px; letter-spacing: .15em; color: var(--ink); }
 
   @media (max-width: 640px) {
     .radio { grid-template-columns: 1fr; padding: 18px; }
@@ -341,24 +336,23 @@
       <div class="scale" id="scale">
         <div class="needle" id="needle"></div>
       </div>
-      <span class="tag l">FM</span>
-      <span class="tag r">MHz</span>
+      <span class="tag l">JAHR</span>
     </div>
 
     <div class="controls">
       <div class="readout">
-        <div class="brand"><span class="lamp" id="lamp"></span>KÜCHENRADIO</div>
-        <div class="freq"><span id="freq">89,0</span><small>MHz</small></div>
+        <div class="brand"><span class="lamp" id="lamp"></span>Jugendkulturen</div>
+        <div class="freq"><span id="freq">1960</span></div>
       </div>
       <div class="knob" id="knob" tabindex="0" role="slider"
-           aria-label="Sendersuchlauf" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></div>
+           aria-label="Jahresstrahl" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></div>
     </div>
   </div>
 </main>
 
 <!--
-  TEXTTAFEL: Die Texte stehen in script.js im Block "PROGRAMM-TEXTE".
-  Hier im HTML muss nichts geändert werden.
+  TEXTTAFEL: Die Texte und Jahreszahlen stehen in script.js
+  im Block "PROGRAMM-TEXTE". Hier im HTML muss nichts geändert werden.
 -->
 <section class="plate" id="plate">
   <div class="content">
