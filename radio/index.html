@@ -259,14 +259,33 @@
     letter-spacing: -.02em;
     line-height: 1.15;
   }
-  .plate p {
-    margin: 0;
+  /* Sinnabschnitte: Zwischenüberschrift links, Text rechts */
+  .sektion {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 6px 28px;
+    padding: 18px 0;
+    border-top: 2px solid var(--pink);
+  }
+  .sektion:first-child { margin-top: 6px; }
+  .sektion-label {
+    font-family: var(--wide);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: var(--blue);
+    padding-top: 3px;
+  }
+  .sektion-label:empty { display: none; }
+  .sektion-text p {
+    margin: 0 0 12px;
     font-size: 15px;
     line-height: 1.7;
     color: var(--ink);
     white-space: pre-line;
     max-width: 60ch;
   }
+  .sektion-text p:last-child { margin-bottom: 0; }
 
   .status {
     width: min(780px, 100%);
@@ -307,6 +326,8 @@
     .grille { min-height: 110px; }
     .plate { padding: 28px 24px 30px; }
     .plate h2 { font-size: 24px; }
+    .sektion { grid-template-columns: 1fr; padding: 14px 0; }
+    .sektion-label { padding-top: 0; }
     .plate::before { left: 24px; }
   }
 </style>
@@ -358,7 +379,7 @@
   <div class="content">
     <div class="meta" id="plateMeta"></div>
     <h2 id="plateTitel"></h2>
-    <p id="plateInhalt"></p>
+    <div id="plateInhalt"></div>
   </div>
 </section>
 
