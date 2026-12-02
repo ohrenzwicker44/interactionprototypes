@@ -143,7 +143,7 @@ function greifen(e, c) {
     el.style.transition = "transform .2s, box-shadow .2s";
     el.style.left = (e.clientX - w / 2) + "px";
     el.style.top  = (e.clientY - h / 2) + "px";
-    el.style.transform = "";                  // flach -> Klasse "held" übernimmt
+    el.style.transform = "";                  // Klasse "held" übernimmt
   } else {
     const r = el.getBoundingClientRect();
     drag = { c, dx: e.clientX - r.left, dy: e.clientY - r.top };
@@ -158,6 +158,7 @@ function greifen(e, c) {
   }
   c.state = "dragging";
   el.classList.add("held");
+  el.classList.remove("inslot");
   el.setPointerCapture(e.pointerId);
   e.preventDefault();
 }
@@ -192,6 +193,7 @@ function zurueck(c) {
   el.style.height = h.height + "px";
   el.style.transform = "none";
   el.classList.remove("held");
+  el.classList.remove("inslot");
   setTimeout(() => {
     el.removeAttribute("style");
     c.home.classList.remove("empty");
@@ -201,19 +203,44 @@ function zurueck(c) {
 
 
 /* ---------- Einschieben ---------- */
-// Die Kassette liegt flach im Schlitz und lässt sich dort wieder herausziehen.
-const FLACH = "perspective(500px) rotateX(78deg) scale(.9)";
+// Die Kassette liegt in voller Größe im (kassettengroßen) Schlitz
+// und lässt sich dort wieder herausziehen.
+function slotMasse() {
+  const s = slot.getBoundingClientRect();
+  const w = s.width * 0.94, h = s.height * 0.94;
+  return {
+    w, h,
+    left: s.left + s.width / 2 - w / 2,
+    top:  s.top  + s.height / 2 - h / 2,
+  };
+}
 
 function einschieben(c) {
-  const el = c.el, s = slot.getBoundingClientRect();
-  const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
+  const el = c.el, m = slotMasse();
   geladen = c;
   statusEl.textContent = "";
   c.state = "inserted";
-  el.style.transition = "left .35s ease, top .35s ease, transform .5s ease .1s, box-shadow .35s";
-  el.style.left = (s.left + s.width / 2 - w / 2) + "px";
-  el.style.top  = (s.top + s.height / 2 - h / 2) + "px";
+  el.style.transition = "left .35s ease, top .35s ease, width .35s ease, height .35s ease," +
+                        "transform .35s ease, box-shadow .35s";
+  el.style.left = m.left + "px";
+  el.style.top = m.top + "px";
+  el.style.width = m.w + "px";
+  el.style.height = m.h + "px";
   el.classList.remove("held");
-  el.style.transform = FLACH;
+  el.classList.add("inslot");
+  el.style.transform = "none";
   startVideo(c);
 }
+
+// Beim Scrollen / Skalieren bleibt die Kassette im Schlitz
+function haltInSlot() {
+  if (!geladen || geladen.state !== "inserted") return;
+  const el = geladen.el, m = slotMasse();
+  el.style.transition = "none";
+  el.style.left = m.left + "px";
+  el.style.top = m.top + "px";
+  el.style.width = m.w + "px";
+  el.style.height = m.h + "px";
+}
+window.addEventListener("scroll", haltInSlot, { passive: true });
+window.addEventListener("resize", haltInSlot);
